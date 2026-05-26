@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DevOps vs DevSecOps · Workshop · A Practitioner's Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=Fraunces:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#05070f;
+    --bg-1:#0a0e1f;
+    --bg-2:#101529;
+    --fg:#f0f2fb;
+    --muted:#8893b8;
+    --muted-2:#5a6587;
+    --cyan:#22d3ee;
+    --teal:#5eead4;
+    --violet:#a78bfa;
+    --pink:#f472b6;
+    --rose:#fb7185;
+    --amber:#fbbf24;
+    --green:#34d399;
+    --paper:#f5efe4;
+    --ink:#1a1f2e;
+    --border:rgba(255,255,255,.08);
+    --border-2:rgba(255,255,255,.14);
+    --shadow-lg:0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:'Inter',-apple-system,sans-serif;
+    background:var(--bg-0);color:var(--fg);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow:hidden;
+  }
+
+  /* === Background === */
+  .bg-aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .bg-aurora::before,.bg-aurora::after{
+    content:'';position:absolute;border-radius:50%;filter:blur(140px);opacity:.45;
+    animation:float 26s ease-in-out infinite;
+  }
+  .bg-aurora::before{width:680px;height:680px;background:radial-gradient(circle,var(--violet),transparent 70%);top:-220px;left:-120px}
+  .bg-aurora::after{width:740px;height:740px;background:radial-gradient(circle,var(--cyan),transparent 70%);bottom:-320px;right:-220px;animation-delay:-13s}
+  .bg-grid{
+    position:fixed;inset:0;z-index:1;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%);
+    -webkit-mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%);
+  }
+  .bg-noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-40px) scale(1.1)}66%{transform:translate(-30px,30px) scale(.9)}}
+
+  /* === Deck === */
+  .deck{position:relative;z-index:3;height:100vh;width:100vw}
+  .slide{position:absolute;inset:0;padding:56px 88px 88px;display:none;flex-direction:column;opacity:0;overflow:hidden}
+  .slide.active{display:flex;animation:slideIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes slideIn{from{opacity:0;transform:translateY(20px) scale(.99);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+
+  .slide.active .stagger > *{opacity:0;animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+  .slide.active .stagger > *:nth-child(1){animation-delay:.1s}
+  .slide.active .stagger > *:nth-child(2){animation-delay:.2s}
+  .slide.active .stagger > *:nth-child(3){animation-delay:.3s}
+  .slide.active .stagger > *:nth-child(4){animation-delay:.4s}
+  .slide.active .stagger > *:nth-child(5){animation-delay:.5s}
+  .slide.active .stagger > *:nth-child(6){animation-delay:.6s}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+  /* === Topbar === */
+  .topbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+  .topbar .chap{display:flex;align-items:center;gap:14px}
+  .topbar .chap-num{color:var(--teal);font-family:'JetBrains Mono',monospace}
+  .topbar .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 14px var(--teal);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* === Typography === */
+  h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(48px,7vw,96px);font-weight:800;line-height:.95;letter-spacing:-.03em;margin:18px 0 14px}
+  h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(34px,4vw,52px);font-weight:700;line-height:1.05;letter-spacing:-.025em;margin:6px 0 4px}
+  h3{font-size:18px;font-weight:600;letter-spacing:.01em;margin:0 0 8px}
+  .eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--teal);margin-bottom:4px}
+  .gradient-text{background:linear-gradient(135deg,#fff 0%,var(--teal) 50%,var(--violet) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .gradient-warm{background:linear-gradient(135deg,#fff 0%,var(--amber) 40%,var(--rose) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  p{font-size:16px;line-height:1.65;color:#c8cee5}
+  .lead{font-size:21px;line-height:1.55;color:#dde3f5;max-width:1100px;font-weight:300}
+  .lead b{font-weight:600;color:#fff}
+  .serif{font-family:'Fraunces',serif;font-style:italic;font-weight:400}
+
+  ul{list-style:none;padding:0}
+  ul.bullets li{position:relative;padding:7px 0 7px 26px;font-size:16px;color:#c8cee5;line-height:1.55}
+  ul.bullets li::before{content:'';position:absolute;left:0;top:17px;width:12px;height:2px;background:var(--teal);border-radius:2px}
+  ul.bullets li b{color:#fff}
+
+  /* === Layout === */
+  .row{display:flex;gap:24px;align-items:flex-start}
+  .grid{display:grid;gap:18px}
+  .g-2{grid-template-columns:1fr 1fr}
+  .g-3{grid-template-columns:repeat(3,1fr)}
+  .g-4{grid-template-columns:repeat(4,1fr)}
+  .g-5{grid-template-columns:repeat(5,1fr)}
+  .flex-1{flex:1}
+
+  /* === Card === */
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid var(--border);border-radius:18px;padding:22px;
+    position:relative;overflow:hidden;
+  }
+  .card::before{content:'';position:absolute;inset:0;border-radius:18px;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.04));pointer-events:none}
+  .card .icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px;background:linear-gradient(135deg,var(--teal),var(--cyan));color:#021;font-weight:700}
+  .card.violet .icon{background:linear-gradient(135deg,var(--violet),#7c3aed);color:#fff}
+  .card.pink .icon{background:linear-gradient(135deg,var(--pink),#db2777);color:#fff}
+  .card.amber .icon{background:linear-gradient(135deg,var(--amber),#f97316);color:#321}
+  .card.rose .icon{background:linear-gradient(135deg,var(--rose),#e11d48);color:#fff}
+  .card.green .icon{background:linear-gradient(135deg,var(--green),#10b981);color:#021}
+  .card h3{color:#fff;font-size:18px}
+  .card p{font-size:14px;color:#a8b0cc;line-height:1.6}
+
+  /* === Quote === */
+  .quote-block{margin:24px 0;padding:22px 0 22px 28px;border-left:3px solid;border-image:linear-gradient(180deg,var(--teal),var(--violet)) 1;font-size:24px;line-height:1.4;color:#eef0fb;max-width:1000px;font-weight:300}
+  .quote-block.serif{font-family:'Fraunces',serif;font-style:italic;font-weight:400}
+  .quote-block cite{display:block;margin-top:14px;font-style:normal;font-family:'Inter',sans-serif;font-size:12px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-weight:600}
+
+  /* === Lesson box (key takeaway) === */
+  .lesson{
+    margin-top:auto;display:flex;gap:16px;align-items:flex-start;
+    padding:16px 20px;border-radius:14px;
+    background:linear-gradient(135deg,rgba(94,234,212,.08),rgba(94,234,212,.02));
+    border:1px solid rgba(94,234,212,.2);border-left:3px solid var(--teal);
+  }
+  .lesson .lbl{
+    font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+    letter-spacing:2px;text-transform:uppercase;color:var(--teal);
+    padding:4px 10px;border-radius:6px;background:rgba(94,234,212,.1);
+    white-space:nowrap;flex-shrink:0;
+  }
+  .lesson p{font-size:15px;color:#dde3f5;line-height:1.55;margin:0}
+  .lesson p b{color:#fff;font-weight:600}
+  .lesson.warm{background:linear-gradient(135deg,rgba(251,113,133,.08),rgba(251,191,36,.04));border-color:rgba(251,113,133,.2);border-left-color:var(--rose)}
+  .lesson.warm .lbl{color:var(--rose);background:rgba(251,113,133,.1)}
+
+  /* === Tags === */
+  .tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;background:rgba(94,234,212,.1);color:var(--teal);border:1px solid rgba(94,234,212,.2);margin-right:5px;margin-top:4px}
+  .tag.v{background:rgba(167,139,250,.1);color:var(--violet);border-color:rgba(167,139,250,.2)}
+  .tag.r{background:rgba(251,113,133,.1);color:var(--rose);border-color:rgba(251,113,133,.2)}
+  .tag.a{background:rgba(251,191,36,.1);color:var(--amber);border-color:rgba(251,191,36,.2)}
+
+  /* === Code === */
+  .codeblock{background:linear-gradient(180deg,#0a0e1f,#070a18);border:1px solid var(--border);border-radius:14px;padding:18px 22px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.65;overflow-x:auto;position:relative}
+  .codeblock::before{content:'';position:absolute;top:12px;right:16px;width:9px;height:9px;border-radius:50%;background:var(--rose);box-shadow:16px 0 0 var(--amber),32px 0 0 var(--green)}
+  .codeblock .cm{color:var(--muted-2)}
+  .codeblock .k{color:var(--violet)}
+  .codeblock .s{color:var(--teal)}
+  .codeblock .v{color:var(--amber)}
+  .codeblock .f{color:var(--pink)}
+
+  /* === Pipeline === */
+  .pipeline{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+  .stage{background:linear-gradient(180deg,rgba(94,234,212,.08),rgba(94,234,212,.02));border:1px solid rgba(94,234,212,.2);border-radius:10px;padding:12px 8px;text-align:center}
+  .stage .ico{font-size:18px;margin-bottom:5px}
+  .stage b{display:block;font-size:12px;color:#fff;letter-spacing:.5px;margin-bottom:3px}
+  .stage span{display:block;font-size:10.5px;color:#8da3b3;line-height:1.3}
+  .stage.sec{background:linear-gradient(180deg,rgba(251,113,133,.1),rgba(251,113,133,.02));border-color:rgba(251,113,133,.3)}
+  .stage.sec span{color:#d8a8b0}
+
+  /* === Comparison Table === */
+  .compare-table{width:100%;border-collapse:separate;border-spacing:0;margin-top:14px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border:1px solid var(--border);border-radius:18px;overflow:hidden}
+  .compare-table th,.compare-table td{padding:14px 22px;text-align:left;border-bottom:1px solid var(--border);font-size:14px;vertical-align:top}
+  .compare-table thead th{background:rgba(255,255,255,.03);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+  .compare-table thead th:nth-child(2){color:var(--teal)}
+  .compare-table thead th:nth-child(3){color:var(--violet)}
+  .compare-table tbody tr:last-child td{border-bottom:none}
+  .compare-table td:first-child{color:var(--muted);font-weight:500;width:22%}
+  .compare-table td b{color:#fff}
+  .compare-table td.devops{color:#c8e6e0}
+  .compare-table td.devsec{color:#dccaf5}
+
+  /* === Stat === */
+  .stat{padding:20px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid var(--border)}
+  .stat .num{font-family:'Space Grotesk',sans-serif;font-size:54px;font-weight:800;line-height:1;letter-spacing:-.03em;background:linear-gradient(135deg,var(--teal),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .stat .unit{font-size:22px;color:var(--teal);font-weight:600;margin-left:4px}
+  .stat .lab{margin-top:10px;font-size:13px;color:#a8b0cc;line-height:1.45}
+  .stat .src{margin-top:4px;font-size:10.5px;color:var(--muted-2);letter-spacing:1px;text-transform:uppercase}
+
+  /* === Nav === */
+  .nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:6px;align-items:center;background:rgba(10,14,31,.7);backdrop-filter:blur(20px);border:1px solid var(--border-2);border-radius:14px;padding:7px 11px}
+  .nav button{background:transparent;color:var(--fg);border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .nav button:hover{background:rgba(255,255,255,.08)}
+  .nav .counter{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);padding:0 12px;letter-spacing:1px}
+  .nav .counter b{color:#fff}
+
+  /* === Progress === */
+  .progress{position:fixed;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,.04);z-index:100}
+  .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--violet),var(--pink));transition:width .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px var(--teal)}
+
+  /* === Background number === */
+  .bg-num{position:absolute;right:48px;bottom:48px;font-family:'Space Grotesk',sans-serif;font-size:220px;font-weight:800;color:rgba(255,255,255,.025);line-height:.8;letter-spacing:-.05em;pointer-events:none;z-index:-1}
+
+  /* === Chapter divider === */
+  .ch-divider{justify-content:center;align-items:flex-start;padding-left:120px}
+  .ch-divider .num-big{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(140px,18vw,280px);font-weight:400;line-height:.85;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.15);letter-spacing:-.03em}
+  .ch-divider .ch-label{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:6px;color:var(--teal);text-transform:uppercase;margin-bottom:20px}
+  .ch-divider .ch-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(60px,8vw,120px);font-weight:800;line-height:.95;letter-spacing:-.03em;margin:10px 0 24px}
+  .ch-divider .ch-sub{font-family:'Fraunces',serif;font-style:italic;font-size:24px;color:var(--muted);max-width:700px;font-weight:400;line-height:1.4}
+
+  /* === Title slide === */
+  .title-slide{justify-content:center;padding-left:120px}
+  .title-slide .pre-title{display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--teal);letter-spacing:3px;margin-bottom:28px}
+  .title-slide .line{height:1px;width:80px;background:linear-gradient(90deg,var(--teal),transparent)}
+  .mega-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(72px,11vw,180px);font-weight:800;line-height:.85;letter-spacing:-.05em;margin:0 0 26px}
+  .mega-title .vs{font-family:'Fraunces',serif;font-style:italic;font-weight:400;color:var(--muted);font-size:.5em;display:inline-block;margin:0 .2em;background:linear-gradient(90deg,var(--rose),var(--amber));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .title-slide .tagline{font-size:22px;color:var(--muted);max-width:720px;font-weight:300;line-height:1.5}
+  .title-slide .tagline b{color:#fff;font-weight:500}
+  .title-slide .meta{display:flex;gap:32px;margin-top:50px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+  .title-slide .meta div span{color:#fff;display:block;font-size:15px;margin-top:4px;letter-spacing:0;text-transform:none;font-family:'Inter',sans-serif;font-weight:500}
+
+  /* === Story slide (hook) === */
+  .story-slide{padding:60px 120px}
+  .story-slide .timestamp{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--amber);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+  .story-slide .story-text{font-family:'Fraunces',serif;font-size:clamp(28px,3.2vw,42px);font-weight:400;line-height:1.4;color:#eef0fb;max-width:1100px;margin-bottom:20px}
+  .story-slide .story-text em{color:var(--teal);font-style:italic}
+  .story-slide .story-text b{color:#fff;font-weight:600;font-style:normal}
+
+  /* === Case study === */
+  .case{padding:18px 22px;border-radius:13px;background:linear-gradient(135deg,rgba(251,113,133,.08),rgba(251,113,133,.02));border:1px solid rgba(251,113,133,.2);border-left:3px solid var(--rose)}
+  .case .y{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:var(--rose);letter-spacing:2px}
+  .case h4{font-size:17px;color:#fff;margin:4px 0 6px;font-weight:600}
+  .case p{font-size:13px;color:#c8b0b5;line-height:1.5}
+
+  /* === Maturity Model === */
+  .maturity{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px;position:relative}
+  .level{padding:18px 16px;border-radius:14px;border:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));position:relative}
+  .level .lv-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted-2);letter-spacing:2px}
+  .level h4{font-size:16px;color:#fff;margin:6px 0 10px;font-weight:600}
+  .level p{font-size:12.5px;color:#a8b0cc;line-height:1.5}
+  .level.l1{border-color:rgba(251,113,133,.3)}
+  .level.l1 .lv-num{color:var(--rose)}
+  .level.l2{border-color:rgba(251,191,36,.3)}
+  .level.l2 .lv-num{color:var(--amber)}
+  .level.l3{border-color:rgba(94,234,212,.3)}
+  .level.l3 .lv-num{color:var(--teal)}
+  .level.l4{border-color:rgba(167,139,250,.3)}
+  .level.l4 .lv-num{color:var(--violet)}
+  .level.l5{border-color:rgba(244,114,182,.3)}
+  .level.l5 .lv-num{color:var(--pink)}
+
+  /* === Timeline / Roadmap === */
+  .roadmap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:14px;position:relative}
+  .roadmap::before{content:'';position:absolute;top:32px;left:8%;right:8%;height:2px;background:linear-gradient(90deg,var(--teal),var(--violet),var(--pink));opacity:.4;z-index:0}
+  .day{position:relative;padding:24px 20px 20px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid var(--border);z-index:1}
+  .day .badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2px;color:#021;padding:5px 12px;border-radius:8px;margin-bottom:14px}
+  .day.d1 .badge{background:var(--teal)}
+  .day.d2 .badge{background:var(--violet);color:#fff}
+  .day.d3 .badge{background:var(--pink);color:#fff}
+  .day h4{font-size:17px;color:#fff;margin-bottom:10px}
+  .day ul.bullets li{font-size:13.5px;padding:5px 0 5px 22px}
+  .day ul.bullets li::before{top:14px;width:10px}
+
+  /* === Big idea === */
+  .big-idea{align-items:center;justify-content:center;text-align:center}
+  .big-idea .mega-quote{font-family:'Space Grotesk',sans-serif;font-size:clamp(48px,6vw,88px);font-weight:300;line-height:1.1;letter-spacing:-.02em;color:#fff;max-width:1400px}
+  .big-idea .mega-quote b{font-weight:700}
+
+  /* === Thanks === */
+  .thanks-slide{align-items:center;justify-content:center;text-align:center}
+  .qr-hint{margin-top:50px;padding:18px 28px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+
+  /* === kbd === */
+  .kbd{display:inline-block;font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.06);border:1px solid var(--border-2);padding:2px 8px;border-radius:6px;font-size:11.5px;color:var(--teal)}
+
+  /* Anti-pattern card */
+  .anti{padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,rgba(251,113,133,.07),rgba(251,113,133,.01));border:1px solid rgba(251,113,133,.2);position:relative}
+  .anti .x{position:absolute;top:14px;right:18px;width:28px;height:28px;border-radius:50%;background:rgba(251,113,133,.15);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+  .anti h4{font-size:16px;color:#fff;margin-bottom:8px;padding-right:36px}
+  .anti p{font-size:13.5px;color:#c8b0b5;line-height:1.55}
+  .anti .fix{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(94,234,212,.2);font-size:13px;color:#9ee3d4}
+  .anti .fix b{color:var(--teal)}
+
+  /* Reflection */
+  .reflect-list{display:flex;flex-direction:column;gap:14px;margin-top:24px;max-width:1100px}
+  .reflect-q{padding:18px 24px;border-radius:14px;background:linear-gradient(90deg,rgba(167,139,250,.08),transparent);border-left:3px solid var(--violet);font-size:19px;color:#fff;font-weight:400;font-family:'Fraunces',serif;font-style:italic;line-height:1.45}
+  .reflect-q .qn{font-family:'JetBrains Mono',monospace;font-style:normal;color:var(--violet);font-size:13px;margin-right:12px;font-weight:700}
+
+  /* Chapter index marker */
+  .chap-mark{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--muted-2);text-transform:uppercase;margin-bottom:6px;font-weight:600}
+  .chap-mark span{color:var(--teal)}
+</style>
+</head>
+<body>
+
+<div class="bg-aurora"></div>
+<div class="bg-grid"></div>
+<div class="bg-noise"></div>
+
+<div class="progress"><span id="bar"></span></div>
+
+<div class="deck" id="deck">
+
+  <!-- ═══════════════ SLIDE 1 · COVER ═══════════════ -->
+  <section class="slide title-slide active">
+    <div class="pre-title">
+      <span class="line"></span>
+      <span>WORKSHOP · A PRACTITIONER'S GUIDE</span>
+    </div>
+    <h1 class="mega-title">DevOps <span class="vs">vs</span><br/>DevSecOps</h1>
+    <p class="tagline">Một buổi workshop về <b>tốc độ</b>, <b>an toàn</b>, và sự đánh đổi mà — hóa ra — <b>không tồn tại</b>.</p>
+    <div class="meta stagger">
+      <div>SPEAKER<span>Giảng viên</span></div>
+      <div>FORMAT<span>5 chương · 19 slides</span></div>
+      <div>DURATION<span>20–25 phút</span></div>
+      <div>LEVEL<span>Intermediate</span></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 2 · OPENING HOOK (STORY) ═══════════════ -->
+  <section class="slide story-slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">PROLOGUE</span><span class="dot"></span><span>MỘT CÂU CHUYỆN CÓ THẬT</span></div><div class="num">02 / 19</div></div>
+
+    <div class="timestamp">9:47 PM · Thứ Sáu · Tháng 12 · 2021</div>
+    <p class="story-text">
+      Một developer commit dòng cuối cùng, ấn <b>push</b>, rồi đóng laptop về nhà ăn tối.<br/>
+      Pipeline xanh. Tests xanh. Deploy thành công.<br/>
+      <em>Mọi thứ hoàn hảo — theo định nghĩa của DevOps.</em>
+    </p>
+    <p class="story-text" style="margin-top:24px">
+      <b>Hai tuần sau,</b> CVE-2021-44228 được công bố.<br/>
+      Cả thế giới biết tên: <b style="color:var(--rose)">Log4Shell.</b><br/>
+      Đoạn code "hoàn hảo" đó vừa mở một cánh cửa cho cả hành tinh đi vào.
+    </p>
+
+    <div class="lesson warm" style="margin-top:36px;max-width:1100px">
+      <span class="lbl">CÂU HỎI</span>
+      <p>Pipeline xanh không có nghĩa là <b>code an toàn</b>. CI/CD đã giúp chúng ta đi nhanh hơn 200 lần — nhưng nó cũng giúp <b>lỗ hổng bảo mật đến tay người dùng nhanh hơn 200 lần</b>. Workshop hôm nay là về cách chúng ta sửa điều đó.</p>
+    </div>
+
+    <div class="bg-num">02</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 3 · PROMISE + MAP ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">INTRO</span><span class="dot"></span><span>LỜI HỨA & LỘ TRÌNH</span></div><div class="num">03 / 19</div></div>
+    <span class="eyebrow">Workshop Promise</span>
+    <h2>Sau 25 phút, bạn sẽ rời đi với <span class="gradient-text">3 thứ.</span></h2>
+
+    <div class="grid g-3 stagger" style="margin-top:22px">
+      <div class="card">
+        <div class="icon">🧠</div>
+        <h3>Một bức tranh tinh thần</h3>
+        <p>Hiểu rõ ràng <b>DevOps</b> và <b>DevSecOps</b> là gì — và tại sao chúng không đối lập mà <b>nối tiếp</b> nhau.</p>
+      </div>
+      <div class="card violet">
+        <div class="icon">📐</div>
+        <h3>Một khung tham chiếu</h3>
+        <p>Biết <b>5 cấp độ trưởng thành</b> DevSecOps để tự đánh giá team mình đang ở đâu, và cần đi tiếp như thế nào.</p>
+      </div>
+      <div class="card pink">
+        <div class="icon">🛠️</div>
+        <h3>Một lộ trình 90 ngày</h3>
+        <p>Một plan <b>30–60–90 day</b> cụ thể để bạn có thể bắt đầu ngay <b>thứ Hai tuần sau</b> — không cần xin ngân sách.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px;font-size:13px;color:var(--muted);letter-spacing:3px;text-transform:uppercase">Lộ trình 5 chương</h3>
+    <div class="grid g-5 stagger" style="margin-top:10px;gap:10px">
+      <div class="card" style="padding:14px"><span class="chap-mark"><span>CH. I</span></span><h3 style="font-size:15px">Tốc độ</h3><p style="font-size:12.5px">DevOps — cuộc cách mạng nửa đầu</p></div>
+      <div class="card amber" style="padding:14px"><span class="chap-mark" style="color:var(--amber)"><span style="color:var(--amber)">CH. II</span></span><h3 style="font-size:15px">Khoảng trống</h3><p style="font-size:12.5px">Cái giá của việc đi nhanh</p></div>
+      <div class="card violet" style="padding:14px"><span class="chap-mark" style="color:var(--violet)"><span style="color:var(--violet)">CH. III</span></span><h3 style="font-size:15px">Hợp đồng mới</h3><p style="font-size:12.5px">DevSecOps & Shift Left</p></div>
+      <div class="card pink" style="padding:14px"><span class="chap-mark" style="color:var(--pink)"><span style="color:var(--pink)">CH. IV</span></span><h3 style="font-size:15px">Thực chiến</h3><p style="font-size:12.5px">Tool, code, maturity, roadmap</p></div>
+      <div class="card green" style="padding:14px"><span class="chap-mark" style="color:var(--green)"><span style="color:var(--green)">CH. V</span></span><h3 style="font-size:15px">Hành trình</h3><p style="font-size:12.5px">Pitfalls, reflection, big idea</p></div>
+    </div>
+
+    <div class="bg-num">03</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 4 · CHAPTER 1 DIVIDER ═══════════════ -->
+  <section class="slide ch-divider">
+    <div class="topbar"><div class="chap"><span class="chap-num">CHAPTER I · 04/19</span><span class="dot"></span></div></div>
+    <div class="num-big">I</div>
+    <div class="ch-label stagger">
+      <div>CHƯƠNG MỘT</div>
+    </div>
+    <h1 class="ch-title gradient-text stagger">Tốc độ.</h1>
+    <p class="ch-sub stagger">Trước khi nói về bảo mật, ta phải hiểu chính xác <b style="color:#fff;font-style:normal">cuộc cách mạng</b> nào đã thay đổi cách thế giới xây dựng phần mềm — và <em>tại sao</em>.</p>
+  </section>
+
+  <!-- ═══════════════ SLIDE 5 · THE WALL (PRE-DEVOPS) ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. I · §1</span><span class="dot"></span><span>BỐI CẢNH LỊCH SỬ</span></div><div class="num">05 / 19</div></div>
+    <span class="eyebrow">Năm 2007 · Bài toán cổ điển</span>
+    <h2>Trước DevOps, có một <span class="gradient-warm">bức tường</span>.</h2>
+    <p class="lead" style="margin-top:12px">Bức tường giữa hai team không nói chuyện với nhau, không hiểu nhau, và đổ lỗi cho nhau mỗi khi sự cố xảy ra.</p>
+
+    <div class="grid g-2 stagger" style="margin-top:24px">
+      <div class="card">
+        <div class="icon">👩‍💻</div>
+        <h3>Developers</h3>
+        <p><b style="color:#fff">"It works on my machine."</b></p>
+        <ul class="bullets" style="margin-top:8px">
+          <li>Mục tiêu: <b>tính năng mới, nhanh nhất có thể</b></li>
+          <li>KPI: số story-points/sprint</li>
+          <li>Quan tâm: code, framework, performance</li>
+        </ul>
+      </div>
+      <div class="card rose">
+        <div class="icon">🛡️</div>
+        <h3>Operations</h3>
+        <p><b style="color:#fff">"Don't touch the server."</b></p>
+        <ul class="bullets" style="margin-top:8px">
+          <li>Mục tiêu: <b>hệ thống ổn định, không downtime</b></li>
+          <li>KPI: uptime %, MTTR</li>
+          <li>Quan tâm: stability, capacity, security</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="lead" style="margin-top:24px;font-size:18px"><span class="serif" style="color:var(--rose)">Hệ quả:</span> Dev ném code "qua tường" cho Ops. Ops từ chối deploy vì sợ vỡ. Một feature đơn giản mất <b>6 tuần</b> để lên production. Khi vỡ — không ai chịu trách nhiệm.</p>
+
+    <div class="lesson">
+      <span class="lbl">BÀI HỌC 01</span>
+      <p>DevOps ra đời <b>không phải vì lý do kỹ thuật</b> — mà vì một bài toán <b>tổ chức và văn hóa</b>: làm sao để Dev và Ops cùng sở hữu một mục tiêu chung. Công cụ chỉ là phương tiện.</p>
+    </div>
+
+    <div class="bg-num">05</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 6 · CALMS FRAMEWORK ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. I · §2</span><span class="dot"></span><span>KHUNG THAM CHIẾU</span></div><div class="num">06 / 19</div></div>
+    <span class="eyebrow">Framework chính thống</span>
+    <h2>DevOps = <span class="gradient-text">C·A·L·M·S</span></h2>
+    <p class="lead" style="margin-top:8px">Khung do <b>Jez Humble</b> và <b>John Willis</b> đề xuất — 5 trụ cột tạo nên DevOps thực thụ.</p>
+
+    <div class="grid g-5 stagger" style="margin-top:22px">
+      <div class="card">
+        <div class="icon">C</div>
+        <h3>Culture</h3>
+        <p>Văn hóa <b>shared ownership</b>, blameless postmortem. "You build it, you run it."</p>
+      </div>
+      <div class="card violet">
+        <div class="icon">A</div>
+        <h3>Automation</h3>
+        <p>Tự động hóa mọi thứ <b>lặp đi lặp lại</b> — build, test, deploy, infra provision.</p>
+      </div>
+      <div class="card amber">
+        <div class="icon">L</div>
+        <h3>Lean</h3>
+        <p>Loại bỏ <b>lãng phí</b>. Small batches, fast feedback, continuous flow.</p>
+      </div>
+      <div class="card pink">
+        <div class="icon">M</div>
+        <h3>Measurement</h3>
+        <p>Cái gì <b>không đo được</b> thì không cải thiện được. Đo lead time, MTTR, deploy frequency.</p>
+      </div>
+      <div class="card green">
+        <div class="icon">S</div>
+        <h3>Sharing</h3>
+        <p>Chia sẻ <b>kiến thức, code, công cụ</b> giữa các team. Internal open-source.</p>
+      </div>
+    </div>
+
+    <div class="quote-block serif" style="margin-top:30px">
+      "DevOps is the practice of operations and development engineers participating together in <b style="color:#fff;font-style:normal">the entire service lifecycle</b>."
+      <cite>— Damon Edwards · co-creator of CALMS</cite>
+    </div>
+
+    <div class="lesson">
+      <span class="lbl">BÀI HỌC 02</span>
+      <p>Nếu công ty bạn chỉ có Jenkins và Docker mà thiếu <b>C, L, M, S</b> — đó chưa phải DevOps. Đó chỉ là <b>automation</b>. Tools không tạo ra DevOps; chúng <b>hỗ trợ</b> DevOps đã có sẵn trong văn hóa.</p>
+    </div>
+
+    <div class="bg-num">06</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 7 · INFINITY LOOP + DORA ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. I · §3</span><span class="dot"></span><span>BẰNG CHỨNG</span></div><div class="num">07 / 19</div></div>
+    <span class="eyebrow">Vòng đời ∞ và 4 chỉ số DORA</span>
+    <h2>Cách DevOps vận hành — và bằng chứng nó hoạt động.</h2>
+
+    <div class="pipeline" style="margin-top:20px">
+      <div class="stage"><div class="ico">📋</div><b>PLAN</b><span>Jira</span></div>
+      <div class="stage"><div class="ico">💻</div><b>CODE</b><span>Git</span></div>
+      <div class="stage"><div class="ico">📦</div><b>BUILD</b><span>Maven</span></div>
+      <div class="stage"><div class="ico">🧪</div><b>TEST</b><span>JUnit</span></div>
+      <div class="stage"><div class="ico">🚀</div><b>RELEASE</b><span>Jenkins</span></div>
+      <div class="stage"><div class="ico">📡</div><b>DEPLOY</b><span>K8s</span></div>
+      <div class="stage"><div class="ico">⚡</div><b>OPERATE</b><span>Ansible</span></div>
+      <div class="stage"><div class="ico">📊</div><b>MONITOR</b><span>Prometheus</span></div>
+    </div>
+
+    <p class="lead" style="margin-top:24px;font-size:17px">Hằng năm, <b>Google DORA</b> khảo sát hàng nghìn team. Họ chia ra <b>Elite</b> vs <b>Low</b> performers. Đây là khoảng cách:</p>
+
+    <div class="grid g-4 stagger" style="margin-top:14px">
+      <div class="stat">
+        <div class="num" data-target="973">0</div><span class="unit">×</span>
+        <div class="lab"><b>Deploy frequency</b><br/>Tần suất triển khai</div>
+        <div class="src">Elite vs Low · DORA 2023</div>
+      </div>
+      <div class="stat">
+        <div class="num" data-target="6570">0</div><span class="unit">×</span>
+        <div class="lab"><b>Lead time</b><br/>Commit → production</div>
+        <div class="src">DORA 2023</div>
+      </div>
+      <div class="stat">
+        <div class="num" data-target="6570">0</div><span class="unit">×</span>
+        <div class="lab"><b>MTTR</b><br/>Thời gian khôi phục</div>
+        <div class="src">DORA 2023</div>
+      </div>
+      <div class="stat">
+        <div class="num" data-target="3">0</div><span class="unit">×</span>
+        <div class="lab"><b>Change failure rate</b><br/>Tỷ lệ lỗi thấp hơn</div>
+        <div class="src">DORA 2023</div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <span class="lbl">BÀI HỌC 03</span>
+      <p>Đây không phải lời khen ngợi mơ hồ — đây là <b>dữ liệu được lặp lại trong 10 năm liền</b>. Các team áp dụng DevOps tốt deploy nhanh hơn, sửa lỗi nhanh hơn, và <b>vẫn ít lỗi hơn</b>. Tốc độ và chất lượng không đánh đổi nhau.</p>
+    </div>
+
+    <div class="bg-num">07</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 8 · CHAPTER 2 DIVIDER ═══════════════ -->
+  <section class="slide ch-divider">
+    <div class="topbar"><div class="chap"><span class="chap-num">CHAPTER II · 08/19</span><span class="dot"></span></div></div>
+    <div class="num-big">II</div>
+    <div class="ch-label stagger" style="color:var(--amber)">
+      <div>CHƯƠNG HAI</div>
+    </div>
+    <h1 class="ch-title gradient-warm stagger">Khoảng trống.</h1>
+    <p class="ch-sub stagger">DevOps cho chúng ta tốc độ. Nhưng tốc độ <em>không miễn phí</em>. Đây là câu chuyện về <b style="color:#fff;font-style:normal">cái giá</b> mà nhiều công ty đã trả — và bạn đừng nên trả lại.</p>
+  </section>
+
+  <!-- ═══════════════ SLIDE 9 · THREE NIGHTS ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. II · §1</span><span class="dot"></span><span>BA ĐÊM ĐÃ THAY ĐỔI NGÀNH</span></div><div class="num">09 / 19</div></div>
+    <span class="eyebrow">Case studies thực</span>
+    <h2>Ba đêm. Ba lỗ hổng. <span class="gradient-warm">Hàng tỷ đô thiệt hại.</span></h2>
+    <p class="lead" style="margin-top:10px;font-size:18px">Mỗi vụ đều có cùng một mẫu số: <b>pipeline CI/CD chạy tốt — nhưng không ai check bảo mật.</b></p>
+
+    <div class="grid g-3 stagger" style="margin-top:20px">
+      <div class="case">
+        <div class="y">12 / 2020 · SUPPLY CHAIN</div>
+        <h4>SolarWinds Orion</h4>
+        <p>Attackers chèn backdoor vào <b style="color:#fff">chính pipeline build</b> của SolarWinds. Khi khách hàng update phần mềm chính chủ — họ tự cài mã độc vào hệ thống mình.</p>
+        <p style="margin-top:8px"><b style="color:var(--rose)">Hậu quả:</b> 18.000+ tổ chức bị compromise, bao gồm Bộ Tài chính Mỹ, Bộ Quốc phòng, Microsoft.</p>
+      </div>
+      <div class="case">
+        <div class="y">12 / 2021 · DEPENDENCY</div>
+        <h4>Log4Shell · CVE-2021-44228</h4>
+        <p>Một thư viện logging — <b style="color:#fff">Apache Log4j</b> — có lỗ hổng cho phép RCE chỉ với một dòng log đơn giản. CVSS <b>10.0/10</b>.</p>
+        <p style="margin-top:8px"><b style="color:var(--rose)">Hậu quả:</b> Hàng trăm triệu hệ thống lộ vulnerability. Microsoft ước tính chi phí dọn dẹp toàn cầu vượt $90B.</p>
+      </div>
+      <div class="case">
+        <div class="y">04 / 2021 · CI/CD</div>
+        <h4>Codecov Bash Uploader</h4>
+        <p>Một dòng trong <b style="color:#fff">script bash của CI tool</b> bị sửa âm thầm. 2 tháng không ai phát hiện. Mỗi lần CI chạy, script "phụ" gửi env vars (secrets, tokens) ra server attacker.</p>
+        <p style="margin-top:8px"><b style="color:var(--rose)">Hậu quả:</b> 29.000+ companies bị lộ credentials, bao gồm HashiCorp, Twilio, Rapid7.</p>
+      </div>
+    </div>
+
+    <div class="lesson warm">
+      <span class="lbl">BÀI HỌC 04</span>
+      <p>Trong cả 3 vụ, vấn đề <b>không phải code do team viết</b>. Vấn đề là: <b>dependency, build pipeline, CI script</b> — những thứ DevOps <em>truyền thống</em> không bao giờ check. Bạn không thể bảo vệ thứ bạn không nhìn vào.</p>
+    </div>
+
+    <div class="bg-num">09</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 10 · COST CURVE ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. II · §2</span><span class="dot"></span><span>KINH TẾ HỌC LỖI</span></div><div class="num">10 / 19</div></div>
+    <span class="eyebrow">Khi nào fix thì rẻ nhất?</span>
+    <h2>Đường cong chi phí: <span class="gradient-warm">càng muộn càng đắt.</span></h2>
+    <p class="lead" style="margin-top:10px">Nghiên cứu cổ điển của <b>IBM Systems Sciences Institute</b> trên hàng nghìn dự án phần mềm. Chi phí khắc phục một lỗi tăng <b>theo cấp số mũ</b> theo giai đoạn phát hiện:</p>
+
+    <div class="grid g-5 stagger" style="margin-top:24px;gap:14px">
+      <div class="stat" style="text-align:center"><div class="num" style="font-size:60px">1<span class="unit">×</span></div><div class="lab"><b style="color:#fff">DESIGN</b><br/>Phát hiện khi đang thiết kế</div><div class="src">Chi phí gốc</div></div>
+      <div class="stat" style="text-align:center"><div class="num" style="font-size:60px;background:linear-gradient(135deg,var(--teal),var(--amber));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">6<span class="unit">×</span></div><div class="lab"><b style="color:#fff">CODE</b><br/>Phát hiện trong code review</div><div class="src">Đắt gấp 6 lần</div></div>
+      <div class="stat" style="text-align:center"><div class="num" style="font-size:60px;background:linear-gradient(135deg,var(--amber),var(--rose));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">15<span class="unit">×</span></div><div class="lab"><b style="color:#fff">TESTING</b><br/>Phát hiện trong QA</div><div class="src">Đắt gấp 15 lần</div></div>
+      <div class="stat" style="text-align:center"><div class="num" style="font-size:60px;background:linear-gradient(135deg,var(--rose),#e11d48);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">30<span class="unit">×</span></div><div class="lab"><b style="color:#fff">RELEASE</b><br/>Phát hiện trước khi ship</div><div class="src">Đắt gấp 30 lần</div></div>
+      <div class="stat" style="text-align:center;border-color:rgba(251,113,133,.4)"><div class="num" style="font-size:72px;background:linear-gradient(135deg,#e11d48,#7c2d12);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">100<span class="unit">×</span></div><div class="lab"><b style="color:#fff">PRODUCTION</b><br/>Phát hiện khi đã release</div><div class="src">Đắt gấp 100 lần</div></div>
+    </div>
+
+    <div class="quote-block serif" style="margin-top:30px">
+      "An ounce of prevention is worth a pound of cure — and in software security, that ounce is worth <b style="color:#fff;font-style:normal">a hundred pounds</b>."
+      <cite>— IBM Systems Sciences Institute</cite>
+    </div>
+
+    <div class="lesson warm">
+      <span class="lbl">BÀI HỌC 05</span>
+      <p>Bài toán bảo mật <b>không phải vấn đề kỹ thuật, mà là vấn đề kinh tế</b>. Fix sớm = tiết kiệm. Đây chính là lý do duy nhất bạn cần để thuyết phục sếp đầu tư vào DevSecOps: <b>không phải vì đạo đức, mà vì ROI</b>.</p>
+    </div>
+
+    <div class="bg-num">10</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 11 · CHAPTER 3 DIVIDER ═══════════════ -->
+  <section class="slide ch-divider">
+    <div class="topbar"><div class="chap"><span class="chap-num">CHAPTER III · 11/19</span><span class="dot"></span></div></div>
+    <div class="num-big">III</div>
+    <div class="ch-label stagger" style="color:var(--violet)">
+      <div>CHƯƠNG BA</div>
+    </div>
+    <h1 class="ch-title stagger" style="background:linear-gradient(135deg,#fff,var(--violet) 60%,var(--pink));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Hợp đồng mới.</h1>
+    <p class="ch-sub stagger">DevSecOps không phải DevOps + thêm một team. Nó là một <em>tái định nghĩa</em> về <b style="color:#fff;font-style:normal">ai chịu trách nhiệm cái gì</b>, và khi nào.</p>
+  </section>
+
+  <!-- ═══════════════ SLIDE 12 · DEVSECOPS DEFINITION + 3 PILLARS ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. III · §1</span><span class="dot"></span><span>ĐỊNH NGHĨA</span></div><div class="num">12 / 19</div></div>
+    <span class="eyebrow">Definition</span>
+    <h2>DevSecOps = bảo mật là <span class="gradient-text">trách nhiệm chung</span>, ở <span class="gradient-text">mọi giai đoạn.</span></h2>
+
+    <p class="lead" style="margin-top:14px;max-width:1200px">Không phải "thêm bước scan vào CI". Mà là <b>tái phân phối trách nhiệm</b>: developer học bảo mật, security team trở thành <em>enabler</em> chứ không phải <em>gate-keeper</em>, ops giám sát runtime threats.</p>
+
+    <h3 style="margin-top:30px;font-size:13px;color:var(--muted);letter-spacing:3px;text-transform:uppercase">Ba trụ cột nền tảng</h3>
+
+    <div class="grid g-3 stagger" style="margin-top:14px">
+      <div class="card">
+        <div class="icon">←</div>
+        <h3>Shift Left</h3>
+        <p style="margin-bottom:8px"><span class="serif" style="color:var(--teal);font-size:15px">"Dịch chuyển bảo mật về bên trái."</span></p>
+        <p>Kiểm tra security <b>càng sớm càng tốt</b>: ngay khi developer gõ code (IDE plugin), trước commit (pre-commit hook), trước merge (PR scan). Không đợi tới production.</p>
+      </div>
+      <div class="card violet">
+        <div class="icon">⚡</div>
+        <h3>Automate Everything</h3>
+        <p style="margin-bottom:8px"><span class="serif" style="color:var(--violet);font-size:15px">"Nếu phải nhớ thì sẽ quên."</span></p>
+        <p>Mọi security check phải chạy <b>tự động trong pipeline</b>. SAST, SCA, DAST, IaC scan, secret detection — không bao giờ phụ thuộc vào việc "ai đó nhớ chạy".</p>
+      </div>
+      <div class="card pink">
+        <div class="icon">∞</div>
+        <h3>Continuous Security</h3>
+        <p style="margin-bottom:8px"><span class="serif" style="color:var(--pink);font-size:15px">"Threat không bao giờ ngủ."</span></p>
+        <p>Bảo mật là <b>quá trình liên tục</b>, không phải checkpoint. Monitor runtime, threat intel, auto-patch dependencies. CVE mới mỗi giờ — defense cũng phải vậy.</p>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <span class="lbl">BÀI HỌC 06</span>
+      <p>Nếu chỉ nhớ một câu về DevSecOps, hãy nhớ câu này: <b>Bảo mật không phải là một bước, mà là một thuộc tính của toàn bộ pipeline.</b> Mọi thứ khác — tool, framework, certification — chỉ là biểu hiện của nguyên lý đó.</p>
+    </div>
+
+    <div class="bg-num">12</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 13 · AUGMENTED PIPELINE ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. III · §2</span><span class="dot"></span><span>PIPELINE ĐƯỢC TĂNG CƯỜNG</span></div><div class="num">13 / 19</div></div>
+    <span class="eyebrow">Augmented Pipeline</span>
+    <h2>Mỗi giai đoạn DevOps có <span class="gradient-text">"điểm chèn"</span> bảo mật riêng.</h2>
+    <p class="lead" style="margin-top:8px;font-size:17px">Đây không phải lý thuyết — đây là pipeline thực tế của các công ty trưởng thành nhất.</p>
+
+    <div style="margin-top:24px">
+      <div class="pipeline">
+        <div class="stage"><div class="ico">📋</div><b>PLAN</b><span>Stories</span></div>
+        <div class="stage"><div class="ico">💻</div><b>CODE</b><span>Write</span></div>
+        <div class="stage"><div class="ico">📦</div><b>BUILD</b><span>Compile</span></div>
+        <div class="stage"><div class="ico">🧪</div><b>TEST</b><span>Verify</span></div>
+        <div class="stage"><div class="ico">🚀</div><b>RELEASE</b><span>Package</span></div>
+        <div class="stage"><div class="ico">📡</div><b>DEPLOY</b><span>Ship</span></div>
+        <div class="stage"><div class="ico">⚡</div><b>OPERATE</b><span>Run</span></div>
+        <div class="stage"><div class="ico">📊</div><b>MONITOR</b><span>Observe</span></div>
+      </div>
+      <div class="pipeline" style="margin-top:10px">
+        <div class="stage sec"><div class="ico">🎯</div><b>THREAT MODEL</b><span>STRIDE · risk</span></div>
+        <div class="stage sec"><div class="ico">🔍</div><b>SAST</b><span>Sonar · Semgrep</span></div>
+        <div class="stage sec"><div class="ico">📚</div><b>SCA</b><span>Snyk · Trivy</span></div>
+        <div class="stage sec"><div class="ico">🐛</div><b>DAST</b><span>ZAP · Burp</span></div>
+        <div class="stage sec"><div class="ico">🔐</div><b>SIGN</b><span>Cosign · SBOM</span></div>
+        <div class="stage sec"><div class="ico">📜</div><b>IaC SCAN</b><span>Checkov · tfsec</span></div>
+        <div class="stage sec"><div class="ico">🛡️</div><b>RUNTIME</b><span>RASP · Falco</span></div>
+        <div class="stage sec"><div class="ico">🚨</div><b>SIEM</b><span>Splunk · Wazuh</span></div>
+      </div>
+    </div>
+
+    <div class="grid g-2 stagger" style="margin-top:28px;gap:18px">
+      <div class="card">
+        <h3 style="color:var(--teal)">🟢 Phòng vệ tích cực (Proactive)</h3>
+        <p style="font-size:14px"><b>Threat Modeling</b> tại khâu plan giúp tìm rủi ro trước khi viết một dòng code. Hỏi: "Hệ thống này có thể bị tấn công thế nào? Asset gì đáng giá nhất?"</p>
+      </div>
+      <div class="card rose">
+        <h3 style="color:var(--rose)">🔴 Phòng vệ phản ứng (Reactive)</h3>
+        <p style="font-size:14px"><b>SIEM + Runtime Defense</b> bắt bất thường lúc đang chạy. Một attacker chỉ cần đúng một lần — defense phải đúng <b>mọi lần</b>.</p>
+      </div>
+    </div>
+
+    <div class="bg-num">13</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 14 · COMPARISON TABLE ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. III · §3</span><span class="dot"></span><span>SO SÁNH TRỰC TIẾP</span></div><div class="num">14 / 19</div></div>
+    <span class="eyebrow">Side by side</span>
+    <h2>DevOps <span style="color:var(--muted);font-weight:300" class="serif">↔</span> DevSecOps</h2>
+    <p class="lead" style="margin-top:6px;font-size:16px">8 tiêu chí · 8 khác biệt cốt lõi · Slide này bạn nên screenshot.</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>Tiêu chí</th><th>DevOps</th><th>DevSecOps</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mục tiêu chính</td><td class="devops">Giao hàng <b>nhanh + ổn định</b></td><td class="devsec">Giao hàng nhanh + ổn định <b>+ an toàn</b></td></tr>
+        <tr><td>Khi nào check bảo mật?</td><td class="devops">Sau khi release · phản ứng</td><td class="devsec">Mọi giai đoạn · <b>shift left</b></td></tr>
+        <tr><td>Trách nhiệm bảo mật</td><td class="devops">Security team riêng · gate-keeper</td><td class="devsec"><b>Mọi thành viên</b> · Sec team là enabler</td></tr>
+        <tr><td>Cách tiếp cận</td><td class="devops"><b>Reactive</b> · vá khi có sự cố</td><td class="devsec"><b>Proactive</b> · phòng từ thiết kế</td></tr>
+        <tr><td>Phạm vi automation</td><td class="devops">Build · Test · Deploy</td><td class="devsec">+ <b>Scan · Audit · Compliance · Sign</b></td></tr>
+        <tr><td>Speed vs Security</td><td class="devops">Đôi khi đánh đổi</td><td class="devsec"><b>Cả hai cùng tăng</b> · không đánh đổi</td></tr>
+        <tr><td>Compliance & audit</td><td class="devops">Thủ công · mỗi quý 1 lần</td><td class="devsec"><b>Continuous compliance</b> · tự động</td></tr>
+        <tr><td>Mức trưởng thành ngành</td><td class="devops">Tiêu chuẩn từ ~2010</td><td class="devsec"><b>Tiêu chuẩn mới</b> từ ~2020</td></tr>
+      </tbody>
+    </table>
+
+    <div class="lesson">
+      <span class="lbl">BÀI HỌC 07</span>
+      <p>DevSecOps <b>không thay thế</b> DevOps — nó <b>kế thừa và mở rộng</b>. Mọi tool DevOps bạn đang dùng vẫn dùng được. Bạn chỉ thêm vào, không phải bỏ đi.</p>
+    </div>
+
+    <div class="bg-num">14</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 15 · CHAPTER 4 DIVIDER ═══════════════ -->
+  <section class="slide ch-divider">
+    <div class="topbar"><div class="chap"><span class="chap-num">CHAPTER IV · 15/19</span><span class="dot"></span></div></div>
+    <div class="num-big">IV</div>
+    <div class="ch-label stagger" style="color:var(--pink)">
+      <div>CHƯƠNG BỐN</div>
+    </div>
+    <h1 class="ch-title stagger" style="background:linear-gradient(135deg,#fff,var(--pink) 60%,var(--rose));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Thực chiến.</h1>
+    <p class="ch-sub stagger">Đủ lý thuyết. Đây là <b style="color:#fff;font-style:normal">công cụ</b>, <b style="color:#fff;font-style:normal">code thật</b>, và <b style="color:#fff;font-style:normal">lộ trình 90 ngày</b> để bạn bắt đầu thứ Hai tuần sau.</p>
+  </section>
+
+  <!-- ═══════════════ SLIDE 16 · TOOLBOX + CODE ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. IV · §1</span><span class="dot"></span><span>BỘ CÔNG CỤ</span></div><div class="num">16 / 19</div></div>
+    <span class="eyebrow">Toolbox · 4 loại tool · 1 pipeline</span>
+    <h2>Không cần biết hết. Cần biết <span class="gradient-text">đủ.</span></h2>
+
+    <div class="row" style="margin-top:22px;gap:28px;align-items:stretch">
+      <div class="flex-1">
+        <div class="grid g-2" style="gap:12px">
+          <div class="card" style="padding:18px">
+            <div class="icon">🔍</div>
+            <h3>SAST <span style="color:var(--muted);font-size:12px;font-weight:400">· Static</span></h3>
+            <p>Quét <b>source code</b> tìm SQLi, XSS, hardcoded secrets, weak crypto.</p>
+            <div><span class="tag">SonarQube</span><span class="tag">Semgrep</span><span class="tag">CodeQL</span></div>
+          </div>
+          <div class="card violet" style="padding:18px">
+            <div class="icon">🐛</div>
+            <h3>DAST <span style="color:var(--muted);font-size:12px;font-weight:400">· Dynamic</span></h3>
+            <p>Quét <b>app đang chạy</b> như attacker thực. Tìm runtime vuln.</p>
+            <div><span class="tag v">OWASP ZAP</span><span class="tag v">Burp</span><span class="tag v">Nuclei</span></div>
+          </div>
+          <div class="card pink" style="padding:18px">
+            <div class="icon">📚</div>
+            <h3>SCA <span style="color:var(--muted);font-size:12px;font-weight:400">· Composition</span></h3>
+            <p>Quét <b>dependencies</b> tìm CVE đã biết. <b style="color:var(--rose)">Quan trọng nhất.</b></p>
+            <div><span class="tag r">Snyk</span><span class="tag r">Dependabot</span><span class="tag r">Trivy</span></div>
+          </div>
+          <div class="card amber" style="padding:18px">
+            <div class="icon">📜</div>
+            <h3>IaC Scan <span style="color:var(--muted);font-size:12px;font-weight:400">· Infra</span></h3>
+            <p>Quét <b>Terraform · K8s · Docker</b> tìm misconfiguration.</p>
+            <div><span class="tag a">Checkov</span><span class="tag a">tfsec</span><span class="tag a">Kubescape</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1" style="display:flex;flex-direction:column">
+        <h3 style="font-size:12px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">.gitlab-ci.yml · pipeline tối thiểu</h3>
+<pre class="codeblock" style="flex:1"><span class="cm"># DevSecOps · MVP · ~15 dòng</span>
+<span class="k">stages</span>: [<span class="s">build</span>, <span class="s">security</span>, <span class="s">deploy</span>]
+
+<span class="f">sast</span>:
+  <span class="k">stage</span>: security
+  <span class="k">script</span>:
+    - semgrep <span class="v">--config=auto</span> .
+
+<span class="f">sca</span>:
+  <span class="k">stage</span>: security
+  <span class="k">script</span>:
+    - trivy fs <span class="v">--severity HIGH,CRITICAL</span> .
+    - trivy image <span class="v">$CI_REGISTRY_IMAGE</span>
+
+<span class="f">iac</span>:
+  <span class="k">stage</span>: security
+  <span class="k">script</span>:
+    - checkov <span class="v">-d ./terraform</span>
+
+<span class="k">allow_failure</span>: <span class="v">false</span>  <span class="cm"># fail = block deploy</span></pre>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <span class="lbl">BÀI HỌC 08</span>
+      <p>Đây là <b>15 dòng YAML</b>. Đó là tất cả những gì cần để có DevSecOps cơ bản. Bạn không cần Snyk Enterprise license — bạn cần <b>bắt đầu</b>.</p>
+    </div>
+
+    <div class="bg-num">16</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 17 · MATURITY MODEL ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. IV · §2</span><span class="dot"></span><span>TỰ ĐÁNH GIÁ</span></div><div class="num">17 / 19</div></div>
+    <span class="eyebrow">Maturity Model · OWASP DSOMM-inspired</span>
+    <h2>Team của bạn đang ở <span class="gradient-text">cấp độ nào?</span></h2>
+    <p class="lead" style="margin-top:8px;font-size:17px">Hãy thành thật. Hầu hết các công ty đang ở <b>Level 1–2</b>. Đó là OK — quan trọng là biết đường đi tiếp.</p>
+
+    <div class="maturity stagger">
+      <div class="level l1">
+        <div class="lv-num">LV. 01</div>
+        <h4>Ad-hoc</h4>
+        <p>Không có scan. Pen-test 1 lần/năm. Bảo mật là "việc của Sec team". Pipeline xanh = ship.</p>
+      </div>
+      <div class="level l2">
+        <div class="lv-num">LV. 02</div>
+        <h4>Reactive</h4>
+        <p>Có 1–2 scan thủ công trước release. Dependabot bật trên GitHub. Vẫn còn "gate-keeper".</p>
+      </div>
+      <div class="level l3">
+        <div class="lv-num">LV. 03</div>
+        <h4>Integrated</h4>
+        <p>SAST + SCA + secret scan trong CI. Block PR nếu HIGH/CRITICAL. Developer tự fix.</p>
+      </div>
+      <div class="level l4">
+        <div class="lv-num">LV. 04</div>
+        <h4>Continuous</h4>
+        <p>+ DAST, IaC scan, container scan, SBOM. Runtime monitoring. Threat modeling per epic.</p>
+      </div>
+      <div class="level l5">
+        <div class="lv-num">LV. 05</div>
+        <h4>Self-Healing</h4>
+        <p>Auto-PR fix CVE. Continuous compliance. Chaos eng + red team. ML-based anomaly.</p>
+      </div>
+    </div>
+
+    <div class="grid g-3 stagger" style="margin-top:30px">
+      <div class="reflect-q"><span class="qn">Q1.</span>Pipeline của bạn có block khi tìm thấy CVE HIGH không?</div>
+      <div class="reflect-q"><span class="qn">Q2.</span>Bao lâu rồi bạn chưa làm threat modeling cho 1 feature mới?</div>
+      <div class="reflect-q"><span class="qn">Q3.</span>Khi prod incident, bạn biết container đang chạy version nào của log4j không?</div>
+    </div>
+
+    <div class="bg-num">17</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 18 · 30-60-90 ROADMAP ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. IV · §3</span><span class="dot"></span><span>LỘ TRÌNH</span></div><div class="num">18 / 19</div></div>
+    <span class="eyebrow">Action Plan</span>
+    <h2>Lộ trình <span class="gradient-text">30 · 60 · 90</span> ngày — bắt đầu thứ Hai.</h2>
+    <p class="lead" style="margin-top:8px;font-size:17px">Không xin ngân sách. Không tuyển team. Không cần permission. Đây là <b>việc bạn có thể làm ngay</b>.</p>
+
+    <div class="roadmap stagger">
+      <div class="day d1">
+        <span class="badge">DAY 0–30</span>
+        <h4>Quick Wins · Visibility</h4>
+        <ul class="bullets">
+          <li>Bật <b>Dependabot</b> / Snyk free trên tất cả repo</li>
+          <li>Thêm <b>Semgrep</b> (SAST) vào CI — start với <span class="kbd">--config=auto</span></li>
+          <li>Thêm <b>Trivy</b> (SCA) scan filesystem & Docker image</li>
+          <li>Bật <b>secret detection</b>: gitleaks hoặc TruffleHog</li>
+          <li><b>Đo baseline</b>: hiện có bao nhiêu CVE? Severity gì?</li>
+        </ul>
+      </div>
+      <div class="day d2">
+        <span class="badge">DAY 31–60</span>
+        <h4>Integration · Block</h4>
+        <ul class="bullets">
+          <li><b>Block</b> PR nếu phát hiện HIGH/CRITICAL — không cảnh báo nữa</li>
+          <li>Thêm <b>IaC scan</b> (Checkov/tfsec) nếu dùng Terraform</li>
+          <li>Container image scan + <b>image signing</b> (Cosign)</li>
+          <li>Tạo <b>SBOM</b> (CycloneDX/SPDX) cho mỗi release</li>
+          <li>Onboard 1 <b>security champion</b> mỗi squad</li>
+        </ul>
+      </div>
+      <div class="day d3">
+        <span class="badge">DAY 61–90</span>
+        <h4>Advance · Culture</h4>
+        <ul class="bullets">
+          <li>Thêm <b>DAST</b> (OWASP ZAP) vào staging pipeline</li>
+          <li><b>Threat modeling</b> cho mọi epic mới (STRIDE)</li>
+          <li>Runtime monitoring: <b>Falco</b> hoặc Wazuh trên K8s</li>
+          <li>Compliance-as-code: <b>OPA / Conftest</b></li>
+          <li><b>Game day:</b> mỗi quý 1 red team exercise nội bộ</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <span class="lbl">BÀI HỌC 09</span>
+      <p>30 ngày đầu chỉ có một mục tiêu: <b>nhìn thấy</b>. Bạn không thể bảo vệ thứ bạn không đo. Đừng cố làm hết mọi thứ — chỉ cần làm <b>việc tiếp theo</b>.</p>
+    </div>
+
+    <div class="bg-num">18</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 19 · ANTI-PATTERNS ═══════════════ -->
+  <section class="slide">
+    <div class="topbar"><div class="chap"><span class="chap-num">CH. V · §1</span><span class="dot"></span><span>NHỮNG SAI LẦM PHỔ BIẾN</span></div><div class="num">19 / 19</div></div>
+    <span class="eyebrow">Anti-Patterns · Đừng làm thế này</span>
+    <h2>5 cái bẫy mà <span class="gradient-warm">90% team</span> đều rơi vào.</h2>
+
+    <div class="grid g-3 stagger" style="margin-top:22px">
+      <div class="anti">
+        <div class="x">✕</div>
+        <h4>"Mua tool xịn là xong"</h4>
+        <p>Tin rằng Snyk Enterprise hay Checkmarx sẽ tự giải quyết bảo mật. <b style="color:#fff">Tool không thay thế văn hóa.</b></p>
+        <div class="fix"><b>Fix:</b> Start với open-source. Đầu tư vào training developer trước, license sau.</div>
+      </div>
+      <div class="anti">
+        <div class="x">✕</div>
+        <h4>Bật tất cả rules cùng lúc</h4>
+        <p>Bật Semgrep với <b>2000+ rules</b> → 5000 findings → developer ignore tất cả → <b style="color:#fff">tool trở thành noise</b>.</p>
+        <div class="fix"><b>Fix:</b> Start với HIGH/CRITICAL only. Mở rộng dần khi team đã quen.</div>
+      </div>
+      <div class="anti">
+        <div class="x">✕</div>
+        <h4>Cảnh báo mà không block</h4>
+        <p>Pipeline log "20 vulnerabilities found" nhưng vẫn deploy thành công. Sau 3 tháng — <b style="color:#fff">không ai đọc log nữa.</b></p>
+        <div class="fix"><b>Fix:</b> Set <span class="kbd">allow_failure: false</span>. Đau lúc đầu — rồi quen.</div>
+      </div>
+      <div class="anti">
+        <div class="x">✕</div>
+        <h4>Security team độc lập</h4>
+        <p>Sec team ngồi riêng, review mỗi quý, ký approval form. <b style="color:#fff">Bottleneck.</b> Developer xem họ như kẻ thù.</p>
+        <div class="fix"><b>Fix:</b> Embed security champion vào squad. Sec team trở thành enabler, không phải gate-keeper.</div>
+      </div>
+      <div class="anti">
+        <div class="x">✕</div>
+        <h4>Bỏ qua dependencies</h4>
+        <p>Chỉ scan code mình viết, không scan thư viện. Nhưng <b style="color:#fff">80% codebase hiện đại là dependencies.</b></p>
+        <div class="fix"><b>Fix:</b> SCA quan trọng <b>hơn</b> SAST. Bật Dependabot/Renovate ngay hôm nay.</div>
+      </div>
+      <div class="anti">
+        <div class="x">✕</div>
+        <h4>"Sau khi MVP xong rồi sẽ thêm"</h4>
+        <p>Câu nói thần thánh. <b style="color:#fff">MVP không bao giờ kết thúc.</b> Tech debt bảo mật chồng chất mỗi sprint.</p>
+        <div class="fix"><b>Fix:</b> Thêm 1 SAST + 1 SCA vào pipeline <b>ngay từ ngày 1</b>. Chỉ 15 dòng YAML.</div>
+      </div>
+    </div>
+
+    <div class="bg-num">19</div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 20 · BIG IDEA (CLOSING) ═══════════════ -->
+  <section class="slide big-idea">
+    <span class="eyebrow">EPILOGUE · The Big Idea</span>
+    <p class="mega-quote" style="margin-top:30px">
+      Nếu DevOps cho bạn<br/>
+      <b class="gradient-text">tốc độ</b>,<br/>
+      DevSecOps cho bạn<br/>
+      <b class="gradient-warm">quyền được đi nhanh.</b>
+    </p>
+    <p class="lead" style="margin-top:40px;max-width:900px;font-size:20px;text-align:center">
+      Vì trong thế giới phần mềm hiện đại, <b>không an toàn = không tồn tại</b>.<br/>
+      Mọi thứ khác chỉ là chi tiết kỹ thuật.
+    </p>
+
+    <div class="grid g-3" style="margin-top:50px;width:100%;max-width:1200px">
+      <div class="card"><div class="icon">📖</div><h3>Đọc thêm</h3><p style="font-size:13px">The Phoenix Project · Accelerate (Forsgren) · DevOpsHandbook · OWASP DSOMM · NIST SP 800-218</p></div>
+      <div class="card violet"><div class="icon">🎯</div><h3>Action ngay tuần này</h3><p style="font-size:13px">Mở pipeline → thêm Semgrep + Trivy + Gitleaks. 15 dòng YAML. Trong 2 giờ là xong.</p></div>
+      <div class="card pink"><div class="icon">💬</div><h3>Đo lại sau 30 ngày</h3><p style="font-size:13px">Bao nhiêu CVE đã fix? Lead time có chậm không? Báo lại cho team — và cho mình.</p></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SLIDE 21 · THANKS ═══════════════ -->
+  <section class="slide thanks-slide">
+    <span class="eyebrow" style="margin-bottom:8px">Q & A · Thanks</span>
+    <h1 class="mega-title gradient-text" style="font-size:clamp(80px,12vw,200px);margin:14px 0">Cảm ơn.</h1>
+    <p class="lead" style="font-size:24px;max-width:1000px;text-align:center">
+      Bây giờ là phần thú vị nhất —<br/>
+      <b>câu hỏi của các bạn.</b><br/>
+      <span class="serif" style="color:var(--muted);font-size:18px">Càng "ngây thơ" càng tốt.</span>
+    </p>
+    <div class="qr-hint">Nhấn <span class="kbd">←</span> để xem lại · <span class="kbd">Home</span> về đầu · <span class="kbd">F</span> để fullscreen · <span class="kbd">0–9</span> để nhảy slide</div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button onclick="show(0)" title="Đầu">⏮</button>
+  <button onclick="prev()" title="Trước">←</button>
+  <div class="counter"><b id="cur">1</b> / <span id="tot">21</span></div>
+  <button onclick="next()" title="Sau">→</button>
+  <button onclick="fs()" title="Fullscreen">⛶</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let idx = 0;
+  const bar = document.getElementById('bar');
+  const cur = document.getElementById('cur');
+  document.getElementById('tot').textContent = slides.length;
+
+  function show(i){
+    slides[idx].classList.remove('active');
+    idx = (i + slides.length) % slides.length;
+    slides[idx].classList.add('active');
+    bar.style.width = ((idx+1)/slides.length*100)+'%';
+    cur.textContent = idx+1;
+    animateCounters();
+  }
+  function next(){ show(idx+1) }
+  function prev(){ show(idx-1) }
+  function fs(){
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  document.addEventListener('keydown', e=>{
+    if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)) next();
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)) prev();
+    else if(e.key==='Home') show(0);
+    else if(e.key==='End') show(slides.length-1);
+    else if(e.key==='f'||e.key==='F') fs();
+    else if(/^[0-9]$/.test(e.key)){
+      const n = Number(e.key);
+      if(n===0) show(9); else show(n-1);
+    }
+  });
+
+  document.addEventListener('click', e=>{
+    if(e.target.closest('.nav') || e.target.closest('a') || e.target.closest('button')) return;
+    next();
+  });
+
+  function animateCounters(){
+    const el = slides[idx].querySelectorAll('[data-target]');
+    el.forEach(n=>{
+      const t = +n.dataset.target;
+      const dur = 1300;
+      const start = performance.now();
+      function step(now){
+        const p = Math.min(1, (now-start)/dur);
+        const eased = 1 - Math.pow(1-p, 3);
+        n.textContent = Math.round(t*eased).toLocaleString();
+        if(p<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  bar.style.width = (1/slides.length*100)+'%';
+  animateCounters();
+</script>
+</body>
+</html>
